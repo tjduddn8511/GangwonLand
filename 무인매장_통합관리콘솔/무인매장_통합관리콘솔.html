@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>강원랜드 무인매장 통합 관리 콘솔</title>
+<style>
+:root{
+  --bg:#eef1f6; --panel:#fff; --panel2:#f6f8fb; --ink:#161b24; --soft:#5c6675; --faint:#8a94a4;
+  --line:#e2e7ef; --line2:#d0d7e2; --accent:#3b53d6; --accent-soft:#e9ecfb;
+  --good:#1f9d6b; --good-bg:#e5f5ee; --warn:#c69018; --warn-bg:#faf2dd; --crit:#d64840; --crit-bg:#fbe8e7;
+  --nav:#141a26; --nav-ink:#c3ccdb; --nav-active:#fff; --track:#e8ecf3;
+  --sans:"Pretendard",ui-sans-serif,-apple-system,"Segoe UI",system-ui,"Malgun Gothic",sans-serif;
+  --shadow:0 1px 2px rgba(20,28,45,.05),0 4px 16px rgba(20,28,45,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0c1017; --panel:#141a24; --panel2:#1a212d; --ink:#e6ebf3; --soft:#98a3b4; --faint:#6b7686;
+  --line:#232c3a; --line2:#2f3a4a; --accent:#7f95f7; --accent-soft:#1e2740;
+  --good:#38c088; --good-bg:#12281f; --warn:#e0b246; --warn-bg:#2a2413; --crit:#ec6259; --crit-bg:#2c1717;
+  --nav:#0a0e15; --nav-ink:#8b96a8; --nav-active:#fff; --track:#212a37;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);}}
+:root[data-theme="light"]{--bg:#eef1f6;--panel:#fff;--panel2:#f6f8fb;--ink:#161b24;--soft:#5c6675;--faint:#8a94a4;--line:#e2e7ef;--line2:#d0d7e2;--accent:#3b53d6;--accent-soft:#e9ecfb;--good:#1f9d6b;--good-bg:#e5f5ee;--warn:#c69018;--warn-bg:#faf2dd;--crit:#d64840;--crit-bg:#fbe8e7;--nav:#141a26;--nav-ink:#c3ccdb;--nav-active:#fff;--track:#e8ecf3;}
+:root[data-theme="dark"]{--bg:#0c1017;--panel:#141a24;--panel2:#1a212d;--ink:#e6ebf3;--soft:#98a3b4;--faint:#6b7686;--line:#232c3a;--line2:#2f3a4a;--accent:#7f95f7;--accent-soft:#1e2740;--good:#38c088;--good-bg:#12281f;--warn:#e0b246;--warn-bg:#2a2413;--crit:#ec6259;--crit-bg:#2c1717;--nav:#0a0e15;--nav-ink:#8b96a8;--nav-active:#fff;--track:#212a37;}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+.tnum{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:214px 1fr;min-height:100vh}
+
+/* sidebar */
+.side{background:var(--nav);color:var(--nav-ink);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{padding:6px 10px 16px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+.brand .logo{font-size:14.5px;font-weight:750;color:#fff;letter-spacing:-.01em}
+.brand .tag{font-size:10.5px;color:var(--nav-ink);margin-top:3px;opacity:.75}
+.navbtn{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:13px;font-weight:600;
+  color:var(--nav-ink);cursor:pointer;border:none;background:none;text-align:left;width:100%;transition:.12s}
+.navbtn:hover{background:rgba(255,255,255,.06);color:#fff}
+.navbtn.on{background:var(--accent);color:#fff}
+.navbtn .ic{width:16px;text-align:center;font-size:13px;opacity:.9}
+.side .foot{margin-top:auto;font-size:10px;color:var(--nav-ink);opacity:.6;padding:10px}
+
+/* main */
+.main{padding:26px 30px 60px;max-width:1080px}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.phead h1{font-size:21px;font-weight:750;margin:0;letter-spacing:-.01em}
+.phead p{margin:5px 0 0;color:var(--soft);font-size:13px}
+.updated{font-size:11px;color:var(--faint)}
+.updated b{color:var(--soft)}
+
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.pad{padding:16px 17px}
+.kpi .lab{font-size:11.5px;color:var(--soft);font-weight:600}
+.kpi .big{font-size:24px;font-weight:770;letter-spacing:-.02em;margin-top:7px}
+.kpi .big small{font-size:12px;color:var(--soft);font-weight:600;margin-left:2px}
+.kpi .delta{font-size:11.5px;font-weight:700;margin-top:5px}
+.up{color:var(--good)}.down{color:var(--crit)}
+.ctitle{font-size:13px;font-weight:700;margin:0 0 3px;display:flex;align-items:center;gap:7px}
+.csub{font-size:11px;color:var(--faint);margin:0 0 13px}
+.sec-h{font-size:12px;font-weight:700;color:var(--soft);letter-spacing:.04em;text-transform:uppercase;margin:26px 0 12px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pill.g{background:var(--good-bg);color:var(--good)}.pill.w{background:var(--warn-bg);color:var(--warn)}.pill.c{background:var(--crit-bg);color:var(--crit)}
+.badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:7px;color:#fff}
+
+table{border-collapse:collapse;width:100%}
+.tbl th,.tbl td{padding:9px 11px;font-size:12.5px;border-bottom:1px solid var(--line);text-align:left}
+.tbl thead th{font-size:10.5px;color:var(--soft);text-transform:uppercase;letter-spacing:.03em;font-weight:700}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tbody tr:last-child td{border-bottom:none}
+.rowbar{position:relative}
+.rowbar .rf{position:absolute;left:0;top:0;bottom:0;background:var(--accent-soft);border-radius:5px;z-index:0}
+.rowbar span{position:relative;z-index:1}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--soft);margin-top:10px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.chart{width:100%;height:auto;display:block}
+.wbars{display:flex;align-items:flex-end;gap:7px;height:96px;padding-top:6px}
+.wbars .wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.wbars .wb .bar{width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:3px}
+.wbars .wb .wl{font-size:10.5px;color:var(--soft)}
+.note{font-size:11.5px;color:var(--soft);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 13px;line-height:1.6}
+.note b{color:var(--ink)}
+.tagz{font-size:10.5px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:5px;padding:1px 5px}
+.hide{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;padding:5px 9px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--soft)}
+.zero{color:var(--faint);font-weight:700}
+.mini{font-size:10.5px;color:var(--faint)}
+.clickable{cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s}
+.clickable:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(59,83,214,.14)}
+.godetail{margin-left:auto;font-size:11px;color:var(--accent);font-weight:700;white-space:nowrap}
+.backbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:9px;cursor:pointer}
+.backbtn:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:840px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:6px}
+  .brand{width:100%;border:none;padding-bottom:8px;margin:0}
+  .side .foot{display:none}
+  .navbtn{width:auto}
+  .g4,.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}
+  .main{padding:20px 16px 50px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="side">
+    <div class="brand"><div class="logo">무인매장 관리 콘솔</div><div class="tag">Unmanned Store · Ops Console</div></div>
+    <button class="navbtn on" data-t="ov"><span class="ic">▦</span>개요</button>
+    <button class="navbtn" data-t="sales"><span class="ic">◔</span>통합 매출 현황</button>
+    <button class="navbtn" data-t="prod"><span class="ic">▤</span>상품 구성 관리</button>
+    <button class="navbtn" data-t="disc"><span class="ic">%</span>할인 효과 분석</button>
+    <button class="navbtn" data-t="stock"><span class="ic">⊞</span>재고 점검</button>
+    <button class="navbtn" data-t="eval"><span class="ic">★</span>채널 평가</button>
+    <div class="foot">출처: 강원랜드 공공데이터<br>· 호텔 미니바 판매('25)<br>· 룸서비스 판매('24)<br>· AI커피로봇('25)<br>· POS 판매비율('24)<br><br>화면값 = CSV 전량 집계 스냅샷</div>
+  </nav>
+
+  <main class="main">
+    <div class="phead">
+      <div><h1 id="pt">개요</h1><p id="ps">무인 3개 채널 통합 관리 현황</p></div>
+      <div class="updated">데이터 기준 · 미니바·로봇 <b>2025</b> / 룸서비스·POS <b>2024</b> <span class="tagz" style="margin-left:4px">기간상이</span></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+const D={
+ minibar:{name:"호텔 미니바",unit:"원",period:"2025",total:1228111900,growth:-10.5,nprod:126,cv:0.572,
+   months:["1","2","3","4","5","6","7","8","9","10","11","12"],
+   mvals:[125979700,81617200,111146700,110335900,107656900,111468800,90725200,113336700,103091800,93889900,100203700,78659400],
+   wd:{"월":2780625,"화":2695900,"수":2806736,"목":3063715,"금":2847940,"토":4851598,"일":4517046},
+   top:[["고객용 이불(퀸)",122100000],["고객용 베개",94380000],["폴란드 이불(퀸)",88800000],["면도기",64548000],["고객용 이불(싱글)",60300000],["카스",59694800],["히비키 하모니",58200000],["발베니 더블우드 12년",46440000],["타올세트",43280000],["치솔",41186200]],
+   dead_ratio:61.1,dead:["로리나(레모네이드)","랭거스(망고)","(에일)_1340맥주","(어메니티)생수","(어매니티)페이스타올","랭거스(자몽)"],
+   stockout:[["고객용 베개",49.6],["짐빔(레몬)",44.7],["유슬립 커버(베개)",44.4],["칫솔세트",42.7],["타올세트",42.5],["린스_1340 시그니처",23.3]],
+   grade:"D",score:53.3},
+ room:{name:"룸서비스 (IRD)",unit:"수량",period:"2024",total:68543,growth:-8.6,nprod:190,cv:0.375,
+   months:["1","2","3","4","5","6","7","8","9","10","11","12"],
+   mvals:[7129,6455,6426,4974,5573,5254,5115,5938,5152,5236,5208,6083],
+   wd:{"월":3,"화":3,"수":3,"목":3,"금":3,"토":4,"일":4},
+   top:[["공기밥",6940],["김치찌개",6386],["한국식 조찬",5062],["전복 된장찌개",2770],["간고등어정식",1934],["낙지볶음소면",1658],["(컨)공기밥",1610],["계란후라이",1590],["(컨)김치찌개",1587],["한우 불고기 정식",1471]],
+   dead_ratio:46.8,dead:["(컨)해산물 빠에야(P)","1340 샴페인(프랑스)","생선구이(1인)","특별해장국(떡만두국)","(컨)신해탕(P)","우유"],
+   stockout:[["(컨)활 전복죽",49.7],["주방장 추천스프",49.2],["더덕주(360ml)",45.9],["(VIP) A/C1",45.6],["설중매(360ml)",45.6],["기본 1찬",45.1]],
+   grade:"C",score:60.5},
+ robot:{name:"AI커피로봇",unit:"원",period:"2025",total:49145085,growth:-5.8,nprod:2,cv:0.624,
+   months:["1","2","3","4","5","6","7","8","9","10","11","12"],
+   mvals:[4195035,5644890,3858705,3413295,3990510,4208670,3204225,6026670,3326940,3745080,2367945,5163120],
+   wd:{"월":62357,"화":58328,"수":45941,"목":63363,"금":108482,"토":67769,"일":97247},
+   top:[["아메리카노(로봇)",24879330],["아이스 아메리카노(로봇)",24265755]],
+   dead_ratio:0,dead:[],stockout:[],grade:"D",score:51.8},
+};
+const discount={Y:{rows:81,qty:115,avg:1.42},N:{rows:18433,qty:68428,avg:3.71},
+  by:[["활전복죽",1.33,2.85,-53.3],["(컨)한국식 조찬",1.17,3.19,-63.5],["간고등어정식",1.38,5.28,-74.0],["전복 된장찌개",1.18,7.53,-84.3],["한국식 조찬",1.96,13.71,-85.7]]};
+const pos={store_cnt:47,cat:[["식료",2019.9],["상품",747.8],["상품(매표)",534.0],["음료",306.6],["발권",200.0],["스키학교",100.0]]};
+const RANK={
+ minibar:{n:126,rows:[[1,"고객용 이불(퀸)",122100000,9.9,222],[2,"고객용 베개",94380000,7.7,572],[3,"폴란드 이불(퀸)",88800000,7.2,74],[4,"면도기",64548000,5.3,2934],[5,"고객용 이불(싱글)",60300000,4.9,134],[6,"카스",59694800,4.9,13567],[7,"히비키 하모니",58200000,4.7,194],[8,"발베니 더블우드 12년",46440000,3.8,172],[9,"타올세트",43280000,3.5,541],[10,"치솔",41186200,3.4,18721],[11,"폴란드 이불(싱글)",34200000,2.8,38],[12,"유슬립 커버(퀸)",33990000,2.8,309],[13,"믹스넛",32648000,2.7,3710],[14,"폴란드 베개",32000000,2.6,64],[15,"전기면도기_파나소닉",30500000,2.5,61],[16,"하이네켄",27324000,2.2,4968],[17,"치약",27233800,2.2,12379],[18,"샴푸_1340 시그니처",25575000,2.1,1705],[19,"로션_1340 시그니처",24300000,2.0,1620],[20,"바디워시_1340시그니처",23115000,1.9,1541],[21,"전동치솔_파나소닉",20910000,1.7,51],[22,"유슬립 커버(싱글)",18200000,1.5,182],[23,"실속형(헝퀸1,퀸커1)",17952000,1.5,34],[24,"텀블러_스웰_히말라야솔트",17040000,1.4,284],[25,"양말",16517600,1.3,1877],[26,"텀블러_스웰_피스타치오",16200000,1.3,270],[27,"린스_1340 시그니처",14985000,1.2,999],[28,"유슬립 커버(베개)",14000000,1.1,700],[29,"추계_고객용 이불(퀸)",9405000,0.8,19],[30,"컨디션",8995800,0.7,1363]]},
+ room:{n:190,rows:[[1,"공기밥",6940,10.1,null],[2,"김치찌개",6386,9.3,null],[3,"한국식 조찬",5062,7.4,null],[4,"전복 된장찌개",2770,4.0,null],[5,"간고등어정식",1934,2.8,null],[6,"낙지볶음소면",1658,2.4,null],[7,"(컨)공기밥",1610,2.3,null],[8,"계란후라이",1590,2.3,null],[9,"(컨)김치찌개",1587,2.3,null],[10,"한우 불고기 정식",1471,2.1,null],[11,"후라이드 닭다리살과 오징어튀김",1467,2.1,null],[12,"(VIP) F1",1351,2.0,null],[13,"더덕 흑돼지구이",1119,1.6,null],[14,"산야초 은갈치조림",1003,1.5,null],[15,"활전복죽",937,1.4,null],[16,"하이원 비프 치즈 버거",928,1.4,null],[17,"곤드레 돌솥보리밥",924,1.3,null],[18,"(컨)한국식 조찬",914,1.3,null],[19,"일품진로(375ml)",900,1.3,null],[20,"해산물 토마토스파게티",842,1.2,null],[21,"안심스테이크",840,1.2,null],[22,"찹 스테이크",823,1.2,null],[23,"1340문배주(300ml)",786,1.1,null],[24,"아메리카노(로봇)",781,1.1,null],[25,"(컨)전복 된장찌개",773,1.1,null],[26,"카스(330ml)",768,1.1,null],[27,"안심 크림소스 스파게티",757,1.1,null],[28,"꽃등심스테이크",747,1.1,null],[29,"아이스커피",693,1.0,null],[30,"모둠 계절과일",660,1.0,null]]},
+ robot:{n:2,rows:[[1,"아메리카노(로봇)",24879330,50.6,5474],[2,"아이스 아메리카노(로봇)",24265755,49.4,5339]]},
+};
+const CH=[D.minibar,D.room,D.robot];
+const GC={S:"var(--good)",A:"var(--good)",B:"var(--warn)",C:"var(--warn)",D:"var(--crit)"};
+const GCLS={D:"c",C:"w",B:"w",A:"g",S:"g"};
+
+function won(v){if(v>=1e8)return (v/1e8).toFixed(2)+"억";if(v>=1e4)return Math.round(v/1e4).toLocaleString()+"만";return v.toLocaleString();}
+function fmt(ch,v){return ch.unit==="원"?won(v)+"원":v.toLocaleString()+"개";}
+function line(months,vals,w=520,h=140,pad=26){
+  const mx=Math.max(...vals),mn=Math.min(...vals);
+  const X=i=>pad+i*(w-pad*2)/(vals.length-1);
+  const Y=v=>h-18-(v-mn)/((mx-mn)||1)*(h-34);
+  const pts=vals.map((v,i)=>[X(i),Y(v)]);
+  const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area=d+` L${X(vals.length-1).toFixed(1)} ${h-18} L${pad} ${h-18} Z`;
+  const grid=[0,.5,1].map(f=>{const y=18+f*(h-34);return `<line x1="${pad}" x2="${w-pad}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`}).join("");
+  const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===vals.length-1?3.2:2}" fill="${i===vals.length-1?'var(--accent)':'var(--panel)'}" stroke="var(--accent)" stroke-width="1.5"/>`).join("");
+  const labs=months.map((m,i)=>i%2===0?`<text x="${X(i).toFixed(1)}" y="${h-4}" font-size="9" fill="var(--faint)" text-anchor="middle">${m}</text>`:"").join("");
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart"><defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".18"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ag)"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${dots}${labs}</svg>`;
+}
+function wbars(wd){const vals=Object.values(wd),mx=Math.max(...vals);
+  return `<div class="wbars">${Object.entries(wd).map(([k,v])=>`<div class="wb"><div class="bar" style="height:${v/mx*100}%"></div><div class="wl">${k}</div></div>`).join("")}</div>`;}
+
+const V={};
+V.ov=()=>{
+  const totWon=D.minibar.total+D.robot.total;
+  const alerts=CH.reduce((s,c)=>s+c.stockout.length,0);
+  const grades=CH.map(c=>c.grade);
+  return `
+  <div class="grid g4">
+    <div class="card pad kpi"><div class="lab">관리 채널</div><div class="big tnum">3<small>개</small></div><div class="mini" style="margin-top:5px">미니바·룸서비스·AI로봇</div></div>
+    <div class="card pad kpi"><div class="lab">매출 채널 합계 <span class="mini">(미니바+로봇)</span></div><div class="big tnum">${won(totWon)}<small>원</small></div><div class="delta down">▼ 전기比 감소세</div></div>
+    <div class="card pad kpi"><div class="lab">총 취급 상품수</div><div class="big tnum">${(D.minibar.nprod+D.room.nprod+D.robot.nprod).toLocaleString()}<small>종</small></div><div class="mini" style="margin-top:5px">사장상품 다수 포함</div></div>
+    <div class="card pad kpi"><div class="lab">품절 추정 알림 <span class="tagz">추정</span></div><div class="big tnum" style="color:var(--crit)">${alerts}<small>건</small></div><div class="mini" style="margin-top:5px">보충 검토 대상</div></div>
+  </div>
+
+  <div class="sec-h">채널 요약</div>
+  <div class="card"><table class="tbl">
+    <thead><tr><th>채널</th><th>기간</th><th class="r">규모</th><th class="r">성장률</th><th class="r">상품수</th><th class="r">변동성</th><th>등급</th></tr></thead>
+    <tbody>${CH.map(c=>`<tr><td><b>${c.name}</b></td><td class="mini">${c.period}</td><td class="r tnum">${fmt(c,c.total)}</td>
+      <td class="r tnum ${c.growth>=0?'up':'down'}">${c.growth>=0?'▲':'▼'} ${Math.abs(c.growth)}%</td>
+      <td class="r tnum">${c.nprod}</td><td class="r tnum">${c.cv}</td>
+      <td><span class="badge" style="background:${GC[c.grade]}">${c.grade}</span> <span class="mini">${c.score}</span></td></tr>`).join("")}</tbody>
+  </table></div>
+
+  <div class="sec-h">우선 조치 큐</div>
+  <div class="grid g3">
+    <div class="card pad"><div class="ctitle"><span class="pill c">위험</span>미니바 사장상품 61%</div><p class="csub">126종 중 77종이 판매 저조 — 라인업 정리 필요</p></div>
+    <div class="card pad"><div class="ctitle"><span class="pill w">주의</span>룸서비스 품절 추정 다수</div><p class="csub">전복죽·추천스프 등 정규메뉴 결품일 잦음</p></div>
+    <div class="card pad"><div class="ctitle"><span class="pill c">위험</span>AI로봇 가동 46일</div><p class="csub">기록·가동률 저조, 메뉴 2종뿐 → 운영 점검</p></div>
+  </div>
+  <div class="note" style="margin-top:16px">ℹ️ <b>재고 수량 데이터는 아직 미연동(값 0)</b> 상태입니다. 품절·과잉 지표는 <b>판매 패턴 기반 추정치</b>이며, 강원랜드 재고시스템 연동 시 실측값으로 대체됩니다.</div>
+  <div class="note" style="margin-top:10px">📅 채널별 데이터 <b>기준연도가 다릅니다</b> (미니바·로봇 2025 / 룸서비스·POS 2024) — 매출 규모의 직접 비교보다 <b>채널별 내부 추세·구조 해석</b>에 활용하세요. 등급·점수는 원본에 없는 <b>자체 평가모델</b> 산출값입니다.</div>`;
+};
+
+V.sales=()=>`
+  <div class="note" style="margin-bottom:14px">💡 각 매장 카드를 <b>클릭</b>하면 해당 매장의 <b>메뉴 판매 순위표</b>로 이동합니다.</div>
+  <div class="grid g2">${[["minibar",D.minibar],["room",D.room],["robot",D.robot]].map(([k,c])=>`
+    <div class="card pad clickable" role="button" tabindex="0" onclick="openDetail('${k}')" onkeydown="if(event.key==='Enter')openDetail('${k}')">
+      <div class="ctitle">${c.name} <span class="mini" style="font-weight:600">· ${c.period} 월별</span> <span class="godetail">메뉴 순위표 →</span></div>
+      <p class="csub">누적 ${fmt(c,c.total)} · 성장률 <b class="${c.growth>=0?'up':'down'}">${c.growth}%</b></p>
+      ${line(c.months,c.mvals)}
+    </div>`).join("")}
+    <div class="card pad">
+      <div class="ctitle">요일별 판매 패턴</div>
+      <p class="csub">미니바 일평균 매출 기준 · 주말(토·일) <b>+65%</b> 급증</p>
+      ${wbars(D.minibar.wd)}
+      <div class="note" style="margin-top:12px">주말 수요가 뚜렷 → <b>금요일 사전 보충</b>이 품절 방지에 유효.</div>
+    </div>
+  </div>`;
+
+V.prod=()=>{
+  const bar=(list,unit)=>{const mx=Math.max(...list.map(x=>x[1]));return `<table class="tbl"><tbody>${list.map((x,i)=>`<tr><td style="width:22px" class="mini tnum">${i+1}</td><td class="rowbar" style="width:60%"><span class="rf" style="width:${x[1]/mx*100}%"></span><span>${x[0]}</span></td><td class="r tnum"><span>${unit==='원'?won(x[1])+'원':x[1].toLocaleString()+'개'}</span></td></tr>`).join("")}</tbody></table>`;};
+  return `
+  <div class="grid g2">
+    <div class="card pad"><div class="ctitle">미니바 인기 TOP10 <span class="mini" style="font-weight:600">· 매출액</span></div><p class="csub">주류·어메니티가 상위권</p>${bar(D.minibar.top,"원")}</div>
+    <div class="card pad"><div class="ctitle">룸서비스 인기 TOP10 <span class="mini" style="font-weight:600">· 판매수량</span></div><p class="csub">공기밥·김치찌개·한국식 조찬 강세</p>${bar(D.room.top,"수량")}</div>
+  </div>
+  <div class="sec-h">사장상품 (정리 후보)</div>
+  <div class="grid g2">
+    <div class="card pad"><div class="ctitle"><span class="pill c">미니바 ${D.minibar.dead_ratio}%</span>판매 저조 상품</div><p class="csub">전체 영업일의 10% 미만 판매</p><div class="chips">${D.minibar.dead.map(x=>`<span class="chip">${x}</span>`).join("")}</div></div>
+    <div class="card pad"><div class="ctitle"><span class="pill w">룸서비스 ${D.room.dead_ratio}%</span>판매 저조 메뉴</div><p class="csub">메뉴판 슬림화 대상</p><div class="chips">${D.room.dead.map(x=>`<span class="chip">${x}</span>`).join("")}</div></div>
+  </div>
+  <div class="sec-h">POS 상품 대분류 구성 <span class="mini" style="text-transform:none;letter-spacing:0">· 47개 영업장 기준 벤치마크</span></div>
+  <div class="card pad">${(()=>{const mx=Math.max(...pos.cat.map(x=>x[1]));return `<table class="tbl"><tbody>${pos.cat.map(x=>`<tr><td class="rowbar" style="width:70%"><span class="rf" style="width:${x[1]/mx*100}%"></span><span>${x[0]}</span></td><td class="r tnum"><span>${x[1]}</span></td></tr>`).join("")}</tbody></table>`;})()}
+    <div class="note" style="margin-top:12px"><b>식료</b> 비중이 가장 큼 → 무인채널도 식·음료 라인업 강화가 핵심.</div>
+  </div>`;
+};
+
+V.disc=()=>`
+  <div class="grid g2">
+    <div class="card pad kpi"><div class="lab">할인 미적용(N) 평균 판매</div><div class="big tnum up">${discount.N.avg}<small>개/건</small></div><div class="mini" style="margin-top:5px">${discount.N.rows.toLocaleString()}건 · 총 ${discount.N.qty.toLocaleString()}개</div></div>
+    <div class="card pad kpi"><div class="lab">할인 적용(Y) 평균 판매</div><div class="big tnum down">${discount.Y.avg}<small>개/건</small></div><div class="mini" style="margin-top:5px">${discount.Y.rows}건뿐 · 총 ${discount.Y.qty}개</div></div>
+  </div>
+  <div class="card pad" style="margin-top:14px">
+    <div class="ctitle">상품별 할인 vs 정가 평균 판매량</div>
+    <p class="csub">할인 적용 시 오히려 판매량이 낮은 상품들 (음수 = 할인이 판매를 못 끌어올림)</p>
+    <table class="tbl"><thead><tr><th>상품</th><th class="r">할인시</th><th class="r">정가시</th><th class="r">차이</th></tr></thead>
+    <tbody>${discount.by.map(x=>`<tr><td>${x[0]}</td><td class="r tnum">${x[1]}</td><td class="r tnum">${x[2]}</td><td class="r tnum down">${x[3]}%</td></tr>`).join("")}</tbody></table>
+  </div>
+  <div class="note" style="margin-top:14px">📌 <b>핵심 인사이트</b> · 룸서비스 할인은 전체 18,514건 중 <b>81건(0.4%)</b>에 불과하고, 할인 상품의 평균 판매량이 정가보다 <b>낮음</b>. → 현재 할인은 판매 촉진 효과가 사실상 없으며, <b>할인 정책 재설계 또는 폐지 검토</b>가 필요.</div>`;
+
+V.stock=()=>`
+  <div class="note" style="margin-bottom:16px">⊞ <b>재고 수량 = 0 (미연동)</b> · 아래 재고량은 실측 데이터 연동 전 placeholder이며, <b>품절/과잉은 판매 패턴 기반 추정 신호</b>입니다.</div>
+  <div class="card"><table class="tbl">
+    <thead><tr><th>채널</th><th class="r">현재고<span class="tagz" style="margin-left:4px">0</span></th><th class="r">사장상품비율</th><th class="r">품절 추정</th><th>상태</th></tr></thead>
+    <tbody>${CH.map(c=>`<tr><td><b>${c.name}</b></td><td class="r zero tnum">0</td>
+      <td class="r tnum">${c.dead_ratio}%</td><td class="r tnum">${c.stockout.length}건</td>
+      <td>${c.stockout.length>=5?'<span class="pill c">보충 시급</span>':c.stockout.length>0?'<span class="pill w">관찰</span>':'<span class="pill g">양호</span>'}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <div class="sec-h">품절 추정 상세 <span class="mini" style="text-transform:none;letter-spacing:0">· 정규 판매상품인데 결품일이 잦은 항목</span></div>
+  <div class="grid g2">
+    <div class="card pad"><div class="ctitle">미니바 <span class="tagz">추정</span></div><table class="tbl"><thead><tr><th>상품</th><th class="r">결품 추정일</th></tr></thead><tbody>${D.minibar.stockout.map(x=>`<tr><td>${x[0]}</td><td class="r tnum" style="color:var(--crit);font-weight:700">${x[1]}%</td></tr>`).join("")}</tbody></table></div>
+    <div class="card pad"><div class="ctitle">룸서비스 <span class="tagz">추정</span></div><table class="tbl"><thead><tr><th>메뉴</th><th class="r">결품 추정일</th></tr></thead><tbody>${D.room.stockout.map(x=>`<tr><td>${x[0]}</td><td class="r tnum" style="color:var(--warn);font-weight:700">${x[1]}%</td></tr>`).join("")}</tbody></table></div>
+  </div>`;
+
+V.eval=()=>{
+  const keys=["성장성","판매안정성","상품효율","채널운영","재고건전성"];
+  const sub={ "호텔 미니바":[34,54,39,100,56],"룸서비스 (IRD)":[37,70,53,100,54],"AI커피로봇":[41,50,60,13,100] };
+  const cf=v=>v>=80?"var(--good)":v>=65?"var(--good)":v>=50?"var(--warn)":v>=40?"var(--warn)":"var(--crit)";
+  return `
+  <div class="grid g3">${CH.map(c=>`
+    <div class="card pad" style="border-top:3px solid ${GC[c.grade]}">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="ctitle" style="margin:0">${c.name}</div><span class="badge" style="background:${GC[c.grade]}">${c.grade}</span></div>
+      <div class="big tnum" style="font-size:28px;font-weight:780;margin:8px 0 12px">${c.score}<small style="font-size:12px;color:var(--soft)">/100</small></div>
+      ${keys.map((k,i)=>{const v=sub[c.name][i];return `<div style="display:grid;grid-template-columns:66px 1fr 26px;align-items:center;gap:8px;margin-bottom:6px"><span class="mini">${k}</span><span style="height:6px;background:var(--track);border-radius:99px;overflow:hidden"><span style="display:block;height:100%;width:${v}%;background:${cf(v)}"></span></span><span class="mini tnum" style="text-align:right">${v}</span></div>`}).join("")}
+    </div>`).join("")}</div>
+  <div class="note" style="margin-top:16px"><b>평가 모델</b> · 성장성 25 · 판매안정성 25 · 상품효율 20 · 채널운영 15 · 재고건전성 15 (합 100). 재고건전성은 판매기반 추정치 반영. 매출 규모가 아닌 <b>운영 건전성</b>으로 채점되어, 매출 1위 미니바도 사장상품 과다로 D등급.</div>`;
+};
+
+function buildDetail(key,c,r){
+  const isWon=c.unit==="원";
+  const mx=r.rows[0][2];
+  return `
+  <button class="backbtn" onclick="render('sales')">← 통합 매출 현황으로</button>
+  <div class="grid g3" style="margin:14px 0 6px">
+    <div class="card pad kpi"><div class="lab">총 ${isWon?'매출액':'판매수량'} <span class="mini">(${c.period})</span></div><div class="big tnum">${fmt(c,c.total)}</div></div>
+    <div class="card pad kpi"><div class="lab">취급 상품수</div><div class="big tnum">${r.n}<small>종</small></div><div class="mini" style="margin-top:5px">상위 ${r.rows.length}종 표시</div></div>
+    <div class="card pad kpi"><div class="lab">1위 상품 비중</div><div class="big tnum">${r.rows[0][3]}<small>%</small></div><div class="mini" style="margin-top:5px">${r.rows[0][1]}</div></div>
+  </div>
+  <div class="sec-h">${c.name} · 메뉴/상품 판매 순위</div>
+  <div class="card"><table class="tbl">
+    <thead><tr><th style="width:44px">순위</th><th>메뉴 / 상품</th><th class="r">${isWon?'매출액':'판매수량'}</th>${isWon?'<th class="r">판매건수</th>':''}<th class="r">비중</th><th style="width:110px">점유</th></tr></thead>
+    <tbody>${r.rows.map(row=>{const rk=row[0],nm=row[1],val=row[2],share=row[3],qty=row[4];
+      return `<tr><td class="tnum" style="font-weight:800;color:${rk<=3?'var(--accent)':'var(--soft)'}">${rk}</td>
+      <td>${nm}</td>
+      <td class="r tnum" style="font-weight:600">${isWon?won(val)+'원':val.toLocaleString()+'개'}</td>
+      ${isWon?`<td class="r tnum mini">${qty!=null?qty.toLocaleString():'-'}</td>`:''}
+      <td class="r tnum">${share}%</td>
+      <td><span style="display:block;height:7px;background:var(--track);border-radius:99px;overflow:hidden"><span style="display:block;height:100%;width:${(val/mx*100).toFixed(1)}%;background:${rk<=3?'var(--accent)':'var(--accent-soft)'};${rk>3?'background:var(--accent);opacity:.55':''}"></span></span></td></tr>`;}).join("")}</tbody>
+  </table></div>
+  <div class="note" style="margin-top:14px">전체 <b>${r.n}종</b> 중 상위 ${r.rows.length}종 표시. ${key==='minibar'?'미니바는 주류·어메니티 등 유료 객실상품이 함께 집계됩니다.':key==='robot'?'AI커피로봇은 아메리카노 2종만 운영합니다.':'룸서비스 식사·음료 메뉴 기준입니다.'}</div>`;
+}
+window.openDetail=function(key){
+  const c=D[key], r=RANK[key];
+  document.getElementById('view').innerHTML=buildDetail(key,c,r);
+  document.getElementById('pt').textContent=c.name+" · 메뉴 판매 순위";
+  document.getElementById('ps').textContent=c.period+" 기준 · 전체 "+r.n+"종 중 상위 "+r.rows.length+"위";
+  document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('on'));
+  const sb=document.querySelector('.navbtn[data-t="sales"]'); if(sb) sb.classList.add('on');
+  window.scrollTo(0,0);
+};
+const titles={ov:["개요","무인 3개 채널 통합 관리 현황"],sales:["통합 매출 현황","채널·월별 매출 트렌드"],prod:["상품 구성 관리","인기·사장상품 & 라인업 진단"],disc:["할인 효과 분석","할인 정책의 실제 효과 검증"],stock:["재고 점검","품절·과잉 추정 신호 (재고 미연동)"],eval:["채널 평가","운영 건전성 스코어카드"]};
+function render(t){document.getElementById('view').innerHTML=V[t]();document.getElementById('pt').textContent=titles[t][0];document.getElementById('ps').textContent=titles[t][1];}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.t);
+}));
+render('ov');
+</script>
+</body>
+</html>
